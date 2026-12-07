@@ -2,15 +2,19 @@ name: Build APK
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
@@ -29,3 +33,20 @@ jobs:
         with:
           name: WordTrainer-apk
           path: WordTrainer.apk
+
+      # Свежий APK всегда лежит в Releases → "latest"
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete latest -y --cleanup-tag || true
+          gh release create latest WordTrainer.apk --title "Word Trainer — последняя сборка" --notes "Сборка из коммита ${{ github.sha }}" --latest
+
+      # Копия APK в ветке apk (удобно забирать через git)
+      - name: Push APK to apk branch
+        run: |
+          mkdir /tmp/apkbr && cp WordTrainer.apk /tmp/apkbr/ && cd /tmp/apkbr
+          git init -q -b apk && git add WordTrainer.apk
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "APK ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" apk
