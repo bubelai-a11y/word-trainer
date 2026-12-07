@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Word Trainer</title>
+<style>
+:root{color-scheme:light;--bg:#faf8f5;--card:#fff;--tx:#23201c;--mu:#7a7268;--ac:#5b4bdb;--act:#fff;--ok:#1f9d55;--bad:#d64545;--bd:#e5dfd6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#18161a;--card:#242127;--tx:#f1ede6;--mu:#a39b90;--ac:#8f82ff;--act:#18161a;--ok:#46c37b;--bad:#ff7b7b;--bd:#3a353d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#18161a;--card:#242127;--tx:#f1ede6;--mu:#a39b90;--ac:#8f82ff;--act:#18161a;--ok:#46c37b;--bad:#ff7b7b;--bd:#3a353d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mu);margin:0 0 16px;font-size:14px;min-height:21px}
+.sub.hi{color:var(--ac);font-weight:600}
+.steps{display:flex;gap:6px;margin-bottom:18px}
+.steps button{flex:1;padding:8px 4px;font-size:14px}
+.steps button.on{background:var(--ac);color:var(--act);border-color:var(--ac);font-weight:600}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:12px;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+label{font-size:13px;color:var(--mu);display:block;margin-bottom:4px}
+input,select{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
+input.ok{border-color:var(--ok)}input.bad{border-color:var(--bad)}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.row>*{flex:1;min-width:0}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:10px 14px}
+button.p{background:var(--ac);color:var(--act);border-color:var(--ac);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+.opt:disabled{opacity:1}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.w{font-weight:600;font-size:16px}
+.opt{display:block;width:100%;text-align:left;margin-bottom:8px;font-size:17px;transition:background .15s,border-color .15s}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--card))}
+.q{font-size:22px;font-weight:600;margin:4px 0 14px}
+.mu{color:var(--mu);font-size:14px}
+.good{color:var(--ok);font-size:15px;font-weight:600;margin:10px 0 0}
+.err{color:var(--bad);font-size:15px;margin-top:10px}
+.big{font-size:40px;font-weight:700;text-align:center;margin:8px 0}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mu);margin-bottom:6px}
+.prog{height:6px;background:var(--bd);border-radius:3px;overflow:hidden;margin-bottom:12px}
+.prog i{display:block;height:100%;background:var(--ac);transition:width .3s}
+.hdr{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.logo{font-weight:700;font-size:17px;margin-right:auto;white-space:nowrap}
+.uisel{width:auto;padding:7px 8px;font-size:14px;border-radius:10px;background:var(--card)}
+.wbtn{padding:8px 12px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.cnt{background:var(--ac);color:var(--act);border-radius:999px;padding:1px 8px;font-size:12px}
+@media (max-width:420px){.logo{font-size:15px}.wbtn{padding:8px 10px}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:10;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,92vw);background:var(--bg);border-left:1px solid var(--bd);z-index:11;display:flex;flex-direction:column;animation:slide .22s ease;padding-top:env(safe-area-inset-top,0px)}
+@keyframes slide{from{transform:translateX(100%)}}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:16px;border-bottom:1px solid var(--bd)}
+.dh b{font-size:17px}
+.dl{overflow-y:auto;padding:8px 16px 24px;flex:1}
+.wr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd)}
+.wr:last-child{border-bottom:0}
+.wr .w{overflow-wrap:anywhere}
+.wr input{padding:7px 10px;font-size:15px;border-color:transparent;background:transparent}
+.wr input:focus{border-color:var(--bd);background:var(--card)}
+.wr input:placeholder-shown{border-color:var(--bad)}
+.wr .x{padding:4px;border:0;background:none;color:var(--mu);font-size:15px}
+.stat{margin:10px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+var LANGS=["English","Русский","Українська","Polski","Deutsch","Español","Français","Italiano"];
+var CODES={English:"en","Русский":"ru","Українська":"uk",Polski:"pl",Deutsch:"de","Español":"es","Français":"fr",Italiano:"it"};
+var T={
+en:{tab1:"1 · Words",tab2:"2 · Quiz",tab3:"3 · Write",my:"My words",s1t:"Words to learn",s1s:"Add words — translations fill in automatically. We learn in blocks of 5; mistakes carry over to the next block.",src:"Word language",tgt:"Translation language",ui:"Interface language",ph:"New word, then Enter",add:"Add",hint:"Empty for now. You can paste several words separated by commas.",inlist:"Words in list: {n}",trn:"translating…",notr:"without translation: {n}",alltr:"all translated",trbtn:"Translate empty",start:"Start →",cont:"Continue →",restart:"Start over",need2:"You need at least 2 words with a translation.",noai:"Auto-translation is unavailable — enter translations manually.",trerr:"Couldn't translate automatically — enter them manually or try again.",go:"Let's go! Pick the right word.",nb:"New block: +{a} new",carry:", {c} with mistakes to review",write:"Great! Now write these words.",block:"Block {r} · words: {n}",left:"{n} left",dt:"Done",dx:"All words learned and written without mistakes.",again:"Go again",tolist:"Back to words",qt:"Quiz",qs:"Pick the word in “{l}”.",ok:"Correct!",right:"Correct: {w} — this word will come back.",tt:"Write the word",ts:"Recall and write the word in “{l}”.",tph:"type the word and press Enter",check:"Check",dunno:"I don't remember",empty:"Empty for now.",close:"Close",del:"Delete",trph:"translation"},
+ru:{tab1:"1 · Слова",tab2:"2 · Тест",tab3:"3 · Написать",my:"Мои слова",s1t:"Слова для изучения",s1s:"Впиши слова — перевод подтянется автоматически. Учим блоками по 5, ошибки переходят в следующий блок.",src:"Язык слов",tgt:"Язык перевода",ui:"Язык интерфейса",ph:"Новое слово, затем Enter",add:"Добавить",hint:"Пока пусто. Можно вставить сразу несколько слов через запятую.",inlist:"В списке слов: {n}",trn:"перевожу…",notr:"без перевода: {n}",alltr:"все переведены",trbtn:"Перевести пустые",start:"Начать →",cont:"Продолжить →",restart:"Начать заново",need2:"Нужно хотя бы 2 слова с переводом.",noai:"Автоперевод недоступен — впиши переводы вручную.",trerr:"Не получилось перевести автоматически — впиши вручную или попробуй ещё раз.",go:"Поехали! Выбери правильное слово.",nb:"Новый блок: +{a} новых",carry:", {c} с ошибками на повтор",write:"Отлично! Теперь напиши эти слова.",block:"Блок {r} · слов: {n}",left:"осталось {n}",dt:"Готово",dx:"Все слова пройдены и написаны без ошибок.",again:"Пройти заново",tolist:"К списку слов",qt:"Тест",qs:"Выбери слово на языке «{l}».",ok:"Верно!",right:"Правильно: {w} — слово ещё вернётся.",tt:"Напиши слово",ts:"Вспомни и напиши слово на языке «{l}».",tph:"напиши слово и нажми Enter",check:"Проверить",dunno:"Не помню",empty:"Пока пусто.",close:"Закрыть",del:"Удалить",trph:"перевод"},
+uk:{tab1:"1 · Слова",tab2:"2 · Тест",tab3:"3 · Написати",my:"Мої слова",s1t:"Слова для вивчення",s1s:"Впиши слова — переклад з'явиться автоматично. Вчимо блоками по 5, помилки переходять у наступний блок.",src:"Мова слів",tgt:"Мова перекладу",ui:"Мова інтерфейсу",ph:"Нове слово, потім Enter",add:"Додати",hint:"Поки порожньо. Можна вставити одразу кілька слів через кому.",inlist:"Слів у списку: {n}",trn:"перекладаю…",notr:"без перекладу: {n}",alltr:"усі перекладені",trbtn:"Перекласти порожні",start:"Почати →",cont:"Продовжити →",restart:"Почати заново",need2:"Потрібно щонайменше 2 слова з перекладом.",noai:"Автопереклад недоступний — впиши переклади вручну.",trerr:"Не вдалося перекласти автоматично — впиши вручну або спробуй ще раз.",go:"Поїхали! Обери правильне слово.",nb:"Новий блок: +{a} нових",carry:", {c} з помилками на повтор",write:"Чудово! Тепер напиши ці слова.",block:"Блок {r} · слів: {n}",left:"залишилось {n}",dt:"Готово",dx:"Усі слова пройдені й написані без помилок.",again:"Пройти знову",tolist:"До списку слів",qt:"Тест",qs:"Обери слово мовою «{l}».",ok:"Правильно!",right:"Правильно: {w} — це слово ще повернеться.",tt:"Напиши слово",ts:"Згадай і напиши слово мовою «{l}».",tph:"напиши слово і натисни Enter",check:"Перевірити",dunno:"Не пам'ятаю",empty:"Поки порожньо.",close:"Закрити",del:"Видалити",trph:"переклад"},
+pl:{tab1:"1 · Słowa",tab2:"2 · Test",tab3:"3 · Pisanie",my:"Moje słowa",s1t:"Słowa do nauki",s1s:"Wpisz słowa — tłumaczenie pojawi się automatycznie. Uczymy się blokami po 5, błędy przechodzą do następnego bloku.",src:"Język słów",tgt:"Język tłumaczenia",ui:"Język interfejsu",ph:"Nowe słowo, potem Enter",add:"Dodaj",hint:"Na razie pusto. Możesz wkleić kilka słów naraz, oddzielając je przecinkami.",inlist:"Słów na liście: {n}",trn:"tłumaczę…",notr:"bez tłumaczenia: {n}",alltr:"wszystkie przetłumaczone",trbtn:"Przetłumacz puste",start:"Zacznij →",cont:"Kontynuuj →",restart:"Zacznij od nowa",need2:"Potrzebne są co najmniej 2 słowa z tłumaczeniem.",noai:"Automatyczne tłumaczenie jest niedostępne — wpisz tłumaczenia ręcznie.",trerr:"Nie udało się przetłumaczyć automatycznie — wpisz ręcznie lub spróbuj ponownie.",go:"Zaczynamy! Wybierz właściwe słowo.",nb:"Nowy blok: +{a} nowych",carry:", {c} z błędami do powtórki",write:"Świetnie! Teraz napisz te słowa.",block:"Blok {r} · słów: {n}",left:"zostało {n}",dt:"Gotowe",dx:"Wszystkie słowa przerobione i napisane bez błędów.",again:"Jeszcze raz",tolist:"Do listy słów",qt:"Test",qs:"Wybierz słowo w języku „{l}”.",ok:"Dobrze!",right:"Poprawnie: {w} — to słowo jeszcze wróci.",tt:"Napisz słowo",ts:"Przypomnij sobie i napisz słowo w języku „{l}”.",tph:"wpisz słowo i naciśnij Enter",check:"Sprawdź",dunno:"Nie pamiętam",empty:"Na razie pusto.",close:"Zamknij",del:"Usuń",trph:"tłumaczenie"},
+de:{tab1:"1 · Wörter",tab2:"2 · Test",tab3:"3 · Schreiben",my:"Meine Wörter",s1t:"Wörter zum Lernen",s1s:"Gib Wörter ein — die Übersetzung kommt automatisch. Wir lernen in 5er-Blöcken, Fehler wandern in den nächsten Block.",src:"Sprache der Wörter",tgt:"Übersetzungssprache",ui:"Sprache der Oberfläche",ph:"Neues Wort, dann Enter",add:"Hinzufügen",hint:"Noch leer. Du kannst mehrere Wörter durch Kommas getrennt einfügen.",inlist:"Wörter in der Liste: {n}",trn:"übersetze…",notr:"ohne Übersetzung: {n}",alltr:"alle übersetzt",trbtn:"Leere übersetzen",start:"Starten →",cont:"Weiter →",restart:"Neu beginnen",need2:"Du brauchst mindestens 2 Wörter mit Übersetzung.",noai:"Automatische Übersetzung nicht verfügbar — gib die Übersetzungen selbst ein.",trerr:"Automatische Übersetzung fehlgeschlagen — gib sie selbst ein oder versuch es erneut.",go:"Los geht's! Wähle das richtige Wort.",nb:"Neuer Block: +{a} neue",carry:", {c} mit Fehlern zur Wiederholung",write:"Super! Jetzt schreib diese Wörter.",block:"Block {r} · Wörter: {n}",left:"noch {n}",dt:"Fertig",dx:"Alle Wörter gelernt und fehlerfrei geschrieben.",again:"Nochmal",tolist:"Zur Wortliste",qt:"Test",qs:"Wähle das Wort in der Sprache „{l}“.",ok:"Richtig!",right:"Richtig: {w} — dieses Wort kommt wieder.",tt:"Schreib das Wort",ts:"Erinnere dich und schreib das Wort in der Sprache „{l}“.",tph:"Wort eingeben und Enter drücken",check:"Prüfen",dunno:"Weiß ich nicht",empty:"Noch leer.",close:"Schließen",del:"Löschen",trph:"Übersetzung"},
+es:{tab1:"1 · Palabras",tab2:"2 · Test",tab3:"3 · Escribir",my:"Mis palabras",s1t:"Palabras para aprender",s1s:"Añade palabras — la traducción aparece automáticamente. Aprendemos en bloques de 5; los errores pasan al siguiente bloque.",src:"Idioma de las palabras",tgt:"Idioma de traducción",ui:"Idioma de la interfaz",ph:"Nueva palabra y Enter",add:"Añadir",hint:"Aún está vacío. Puedes pegar varias palabras separadas por comas.",inlist:"Palabras en la lista: {n}",trn:"traduciendo…",notr:"sin traducción: {n}",alltr:"todas traducidas",trbtn:"Traducir vacías",start:"Empezar →",cont:"Continuar →",restart:"Empezar de nuevo",need2:"Necesitas al menos 2 palabras con traducción.",noai:"La traducción automática no está disponible — escribe las traducciones a mano.",trerr:"No se pudo traducir automáticamente — escríbelas a mano o inténtalo de nuevo.",go:"¡Vamos! Elige la palabra correcta.",nb:"Nuevo bloque: +{a} nuevas",carry:", {c} con errores para repasar",write:"¡Genial! Ahora escribe estas palabras.",block:"Bloque {r} · palabras: {n}",left:"quedan {n}",dt:"Listo",dx:"Todas las palabras aprendidas y escritas sin errores.",again:"Otra vez",tolist:"A la lista",qt:"Test",qs:"Elige la palabra en «{l}».",ok:"¡Correcto!",right:"Correcto: {w} — esta palabra volverá.",tt:"Escribe la palabra",ts:"Recuerda y escribe la palabra en «{l}».",tph:"escribe la palabra y pulsa Enter",check:"Comprobar",dunno:"No me acuerdo",empty:"Aún está vacío.",close:"Cerrar",del:"Eliminar",trph:"traducción"},
+fr:{tab1:"1 · Mots",tab2:"2 · Test",tab3:"3 · Écrire",my:"Mes mots",s1t:"Mots à apprendre",s1s:"Ajoute des mots — la traduction arrive automatiquement. On apprend par blocs de 5 ; les erreurs passent au bloc suivant.",src:"Langue des mots",tgt:"Langue de traduction",ui:"Langue de l'interface",ph:"Nouveau mot, puis Entrée",add:"Ajouter",hint:"C'est vide pour l'instant. Tu peux coller plusieurs mots séparés par des virgules.",inlist:"Mots dans la liste : {n}",trn:"traduction…",notr:"sans traduction : {n}",alltr:"tous traduits",trbtn:"Traduire les vides",start:"Commencer →",cont:"Continuer →",restart:"Recommencer",need2:"Il faut au moins 2 mots avec une traduction.",noai:"Traduction automatique indisponible — saisis les traductions à la main.",trerr:"Échec de la traduction automatique — saisis-les à la main ou réessaie.",go:"C'est parti ! Choisis le bon mot.",nb:"Nouveau bloc : +{a} nouveaux",carry:", {c} avec erreurs à revoir",write:"Super ! Maintenant écris ces mots.",block:"Bloc {r} · mots : {n}",left:"reste {n}",dt:"Terminé",dx:"Tous les mots sont appris et écrits sans faute.",again:"Encore une fois",tolist:"Vers la liste",qt:"Test",qs:"Choisis le mot en « {l} ».",ok:"Correct !",right:"Réponse : {w} — ce mot reviendra.",tt:"Écris le mot",ts:"Rappelle-toi et écris le mot en « {l} ».",tph:"écris le mot et appuie sur Entrée",check:"Vérifier",dunno:"Je ne sais plus",empty:"C'est vide pour l'instant.",close:"Fermer",del:"Supprimer",trph:"traduction"},
+it:{tab1:"1 · Parole",tab2:"2 · Test",tab3:"3 · Scrivi",my:"Le mie parole",s1t:"Parole da imparare",s1s:"Aggiungi parole — la traduzione arriva in automatico. Impariamo a blocchi di 5; gli errori passano al blocco successivo.",src:"Lingua delle parole",tgt:"Lingua di traduzione",ui:"Lingua dell'interfaccia",ph:"Nuova parola, poi Invio",add:"Aggiungi",hint:"Per ora è vuoto. Puoi incollare più parole separate da virgole.",inlist:"Parole nella lista: {n}",trn:"traduco…",notr:"senza traduzione: {n}",alltr:"tutte tradotte",trbtn:"Traduci le vuote",start:"Inizia →",cont:"Continua →",restart:"Ricomincia",need2:"Servono almeno 2 parole con traduzione.",noai:"Traduzione automatica non disponibile — inserisci le traduzioni a mano.",trerr:"Traduzione automatica non riuscita — inseriscile a mano o riprova.",go:"Si parte! Scegli la parola giusta.",nb:"Nuovo blocco: +{a} nuove",carry:", {c} con errori da ripassare",write:"Ottimo! Ora scrivi queste parole.",block:"Blocco {r} · parole: {n}",left:"ne restano {n}",dt:"Fatto",dx:"Tutte le parole imparate e scritte senza errori.",again:"Di nuovo",tolist:"Alla lista",qt:"Test",qs:"Scegli la parola in «{l}».",ok:"Giusto!",right:"Corretto: {w} — questa parola tornerà.",tt:"Scrivi la parola",ts:"Ricorda e scrivi la parola in «{l}».",tph:"scrivi la parola e premi Invio",check:"Verifica",dunno:"Non ricordo",empty:"Per ora è vuoto.",close:"Chiudi",del:"Elimina",trph:"traduzione"}
+};
+function detectUI(){var c=(navigator.language||"en").slice(0,2).toLowerCase();for(var k in CODES)if(CODES[k]===c)return k;return "English"}
+var S={screen:1,ui:detectUI(),src:"English",my:"Русский",words:[],busy:false,err:"",L:null,flash:null};
+var BS=5,timer=null,sample=null;
+function t(k,v){var d=T[CODES[S.ui]]||T.en,s=d[k]!=null?d[k]:(T.en[k]||k);if(v)for(var n in v)s=s.split("{"+n+"}").join(v[n]);return s}
+function save(){try{localStorage.setItem("wt1",JSON.stringify({ui:S.ui,src:S.src,my:S.my,words:S.words,L:S.L}))}catch(e){}}
+function load(){try{var d=JSON.parse(localStorage.getItem("wt1")||"null");if(d){S.ui=d.ui||S.ui;S.src=d.src||S.src;S.my=d.my||S.my;S.words=d.words||[];S.L=d.L||null;if(S.L)S.L.fb=null}else if(S.ui!==S.src){S.my=S.ui}}catch(e){}}
+function h(t,a,k){var e=document.createElement(t);a=a||{};for(var n in a){if(n==="on")for(var v in a.on)e.addEventListener(v,a.on[v]);else if(n==="class"){if(a[n])e.className=a[n]}else if(n==="value")e.value=a[n];else if(a[n]!=null)e.setAttribute(n,a[n])}(k||[]).forEach(function(c){e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
+function lang(id,val,cb,cls,label){return h("select",{id:id,class:cls||null,"aria-label":label||null,on:{change:function(){cb(this.value)}}},LANGS.map(function(l){var o=h("option",{value:l},[l]);if(l===val)o.selected=true;return o}))}
+function norm(s){return String(s).trim().toLowerCase().replace(/\s+/g," ")}
+function pool(){return S.words.filter(function(x){return x.w&&x.t})}
+function tkey(){return S.src+"|"+S.my}
+/* перевод, сделанный для другой пары языков (или старой версией без пометки), считается устаревшим */
+function dropStale(){var k=tkey();S.words.forEach(function(x){if(x.t&&x.l!==k){x.t="";x.l=""}})}
+function byW(w){for(var i=0;i<S.words.length;i++){var x=S.words[i];if(x.w===w&&x.t)return x}return null}
+
+async function translateMissing(){
+  if(S.busy){S.again=true;return}
+  dropStale();
+  var miss=S.words.filter(function(x){return !x.t}).map(function(x){return x.w});
+  if(!miss.length)return;
+  var key=tkey();
+  S.busy=true;S.again=false;S.err="";render();
+  try{
+    var r=sample?await sample.json("Translate each "+S.src+" word or phrase into "+S.my+". Return ONLY a JSON object mapping each input exactly as given to a short translation. Input: "+JSON.stringify(miss)):await mmTranslate(miss);
+    if(key===tkey())S.words.forEach(function(x){if(!x.t&&r[x.w]){x.t=String(r[x.w]);x.l=key}});
+  }catch(e){S.err=!sample?"noai":"trerr"}
+  S.busy=false;save();render();
+  if(S.again||key!==tkey()){S.again=false;translateMissing()}
+}
+/* без Claude (в Android-приложении) — бесплатный MyMemory */
+async function mmTranslate(words){
+  var sl=CODES[S.src]||"en",tl=CODES[S.my]||"en",out={},i=0,got=0;
+  if(sl===tl){words.forEach(function(w){out[w]=w});return out}
+  async function worker(){while(i<words.length){var w=words[i++];try{
+    var r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(w)+"&langpair="+sl+"%7C"+tl);
+    var j=await r.json(),tx=j&&j.responseData&&j.responseData.translatedText;
+    if(tx&&j.responseStatus==200){out[w]=String(tx).trim();got++}
+  }catch(e){}}}
+  await Promise.all([worker(),worker(),worker(),worker()]);
+  if(!got)throw new Error("mm");
+  return out;
+}
+function setLang(k,v){
+  S[k]=v;
+  if(S.words.length){dropStale();save();translateMissing()}
+  else{save();render()}
+}
+function setUI(v){S.ui=v;document.documentElement.lang=CODES[v]||"en";save();render()}
+
+/* ---- учебный цикл ---- */
+function startFresh(){
+  if(pool().length<2){S.err="need2";S.screen=1;render();return}
+  S.err="";S.L={next:0,round:0,cur:[],queue:[],miss:{},phase:"quiz",fb:null,opts:null,done:false};newRound([]);
+}
+function newRound(carry){
+  var L=S.L,p=pool(),add=[];carry=carry.filter(byW);
+  while(add.length<BS&&L.next<p.length){var w=p[L.next++].w;if(carry.indexOf(w)<0)add.push(w)}
+  L.cur=carry.concat(add);L.miss={};
+  if(!L.cur.length){L.done=true;S.flash=null;S.screen=2;save();render();return}
+  L.done=false;L.round++;
+  S.flash=L.round===1?{k:"go"}:{k:"nb",a:add.length,c:carry.length};
+  startPhase("quiz",true);
+}
+function startPhase(ph,keep){
+  var L=S.L;L.phase=ph;L.queue=shuffle(L.cur);L.fb=null;L.opts=null;
+  if(!keep)S.flash={k:"write"};
+  S.screen=ph==="quiz"?2:3;save();render();
+}
+function flashText(){var f=S.flash;if(!f)return "";if(f.k==="nb")return t("nb",{a:f.a})+(f.c?t("carry",{c:f.c}):"");return t(f.k)}
+function finishPhase(){var L=S.L;if(L.phase==="quiz")startPhase("type");else newRound(Object.keys(L.miss))}
+function answer(ok,val){
+  var L=S.L,w=L.queue[0];if(L.fb)return;
+  L.fb={ok:ok,v:val||""};if(!ok)L.miss[w]=true;render();
+  clearTimeout(timer);
+  timer=setTimeout(function(){
+    if(S.L!==L||!L.fb)return;
+    L.fb=null;L.opts=null;L.queue.shift();if(!ok)L.queue.push(w);S.flash=null;
+    if(!L.queue.length)finishPhase();else{save();render()}
+  },ok?700:(L.phase==="type"?2200:1600));
+}
+function resume(){
+  if(S.busy){S.screen=1;render();return}
+  var L=S.L;if(!L){startFresh();return}
+  if(L.done){if(L.next<pool().length){newRound([])}else{S.screen=2;render()}return}
+  L.queue=L.queue.filter(byW);L.cur=L.cur.filter(byW);
+  if(!L.queue.length){finishPhase();return}
+  S.screen=L.phase==="quiz"?2:3;render();
+}
+function goWords(){clearTimeout(timer);if(S.L&&S.L.fb){S.L.fb=null;S.L.opts=null}S.screen=1;S.flash=null;render()}
+
+function header(){
+  return h("div",{class:"hdr"},[h("span",{class:"logo"},["Word Trainer"]),
+    lang("uisel",S.ui,setUI,"uisel",t("ui")),
+    h("button",{class:"wbtn",on:{click:function(){S.panel=true;render()}}},[t("my"),h("span",{class:"cnt"},[String(S.words.length)])])]);
+}
+function steps(){
+  return h("div",{class:"steps"},["tab1","tab2","tab3"].map(function(k,i){return h("button",{class:S.screen===i+1?"on":"",on:{click:function(){if(i===0)goWords();else resume()}}},[t(k)])}));
+}
+function head(L){
+  var done=L.cur.length-L.queue.length,pct=Math.round(done/L.cur.length*100);
+  var f=h("div");
+  f.appendChild(h("div",{class:"top"},[h("span",{},[t("block",{r:L.round,n:L.cur.length})]),h("span",{},[t("left",{n:L.queue.length})])]));
+  f.appendChild(h("div",{class:"prog"},[h("i",{style:"width:"+pct+"%"})]));
+  return f;
+}
+
+function screen1(){
+  var el=h("div");
+  el.appendChild(h("h1",{},[t("s1t")]));
+  el.appendChild(h("p",{class:"sub"},[t("s1s")]));
+  el.appendChild(h("div",{class:"card"},[h("div",{class:"row"},[
+    h("div",{},[h("label",{for:"src"},[t("src")]),lang("src",S.src,function(v){setLang("src",v)})]),
+    h("div",{},[h("label",{for:"my"},[t("tgt")]),lang("my",S.my,function(v){setLang("my",v)})])
+  ])]));
+  var inp=h("input",{placeholder:t("ph"),id:"newword",autocomplete:"off"});
+  function add(){var v=inp.value.trim();if(!v)return;v.split(/[\n,;]+/).forEach(function(w){w=w.trim();if(w&&!S.words.some(function(x){return x.w.toLowerCase()===w.toLowerCase()}))S.words.push({w:w,t:"",l:""})});save();render();var n=document.getElementById("newword");if(n)n.focus();translateMissing()}
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();add()}});
+  var c=h("div",{class:"card"});
+  c.appendChild(h("div",{class:"row"},[inp,h("button",{class:"p",style:"flex:0 0 auto",on:{click:add}},[t("add")])]));
+  var nm=S.words.filter(function(x){return !x.t}).length;
+  c.appendChild(h("p",{class:"mu stat"},[!S.words.length?t("hint"):t("inlist",{n:S.words.length})+" · "+(S.busy?t("trn"):nm?t("notr",{n:nm}):t("alltr"))]));
+  el.appendChild(c);
+  if(S.err)el.appendChild(h("div",{class:"err"},[t(S.err)]));
+  var L=S.L,going=L&&(!L.done||L.next<pool().length);
+  var bar=h("div",{class:"bar"});
+  bar.appendChild(h("button",{disabled:S.busy||!nm?"true":null,on:{click:translateMissing}},[t("trbtn")]));
+  var n=h("button",{class:"p",on:{click:going?resume:startFresh}},[going?t("cont"):t("start")]);
+  if(pool().length<2||S.busy)n.disabled=true;
+  bar.appendChild(n);
+  if(L)bar.appendChild(h("button",{on:{click:startFresh}},[t("restart")]));
+  el.appendChild(bar);
+  return el;
+}
+
+function doneScreen(){
+  var el=h("div");
+  el.appendChild(h("h1",{},[t("dt")]));
+  var c=h("div",{class:"card"});
+  c.appendChild(h("div",{class:"big"},[String(pool().length)]));
+  c.appendChild(h("p",{class:"mu",style:"text-align:center"},[t("dx")]));
+  el.appendChild(c);
+  el.appendChild(h("div",{class:"bar"},[h("button",{class:"p",on:{click:startFresh}},[t("again")]),h("button",{on:{click:goWords}},[t("tolist")])]));
+  return el;
+}
+
+function quizScreen(){
+  var L=S.L,el=h("div");if(L.done)return doneScreen();
+  var w=L.queue[0],cur=byW(w);
+  if(!cur){S.screen=1;return screen1()}
+  el.appendChild(h("h1",{},[t("qt")]));
+  el.appendChild(h("p",{class:"sub"+(S.flash?" hi":"")},[flashText()||t("qs",{l:S.src})]));
+  if(!L.opts){
+    var others=shuffle(L.cur.filter(function(x){return x!==w}));
+    if(others.length<4)others=others.concat(shuffle(pool().map(function(x){return x.w}).filter(function(x){return x!==w&&others.indexOf(x)<0})));
+    L.opts=shuffle([w].concat(others.slice(0,4)));
+  }
+  var card=h("div",{class:"card"});
+  card.appendChild(head(L));
+  card.appendChild(h("p",{class:"q"},[cur.t]));
+  L.opts.forEach(function(o){
+    var cls="opt";
+    if(L.fb){if(o===w)cls+=" ok";else if(o===L.fb.v)cls+=" bad"}
+    card.appendChild(h("button",{class:cls,disabled:L.fb?"true":null,on:{click:function(){answer(o===w,o)}}},[o]));
+  });
+  if(L.fb)card.appendChild(L.fb.ok?h("p",{class:"good"},[t("ok")]):h("p",{class:"err"},[t("right",{w:w})]));
+  el.appendChild(card);
+  return el;
+}
+
+function typeScreen(){
+  var L=S.L,el=h("div");if(L.done)return doneScreen();
+  var w=L.queue[0],cur=byW(w);
+  if(!cur){S.screen=1;return screen1()}
+  el.appendChild(h("h1",{},[t("tt")]));
+  el.appendChild(h("p",{class:"sub"+(S.flash?" hi":"")},[flashText()||t("ts",{l:S.src})]));
+  var card=h("div",{class:"card"});
+  card.appendChild(head(L));
+  card.appendChild(h("p",{class:"q"},[cur.t]));
+  var inp=h("input",{id:"ans",autocomplete:"off",autocapitalize:"off",spellcheck:"false",placeholder:t("tph")});
+  if(L.fb){inp.value=L.fb.v;inp.disabled=true;inp.className=L.fb.ok?"ok":"bad"}
+  function check(){if(L.fb||!inp.value.trim())return;answer(norm(inp.value)===norm(w),inp.value)}
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();check()}});
+  card.appendChild(inp);
+  if(L.fb){
+    card.appendChild(L.fb.ok?h("p",{class:"good"},[t("ok")]):h("p",{class:"err"},[t("right",{w:w})]));
+  }else{
+    card.appendChild(h("div",{class:"bar"},[h("button",{class:"p",on:{click:check}},[t("check")]),h("button",{on:{click:function(){answer(false,inp.value)}}},[t("dunno")])]));
+  }
+  el.appendChild(card);
+  setTimeout(function(){var f=document.getElementById("ans");if(f&&!f.disabled)f.focus()},0);
+  return el;
+}
+
+function drawer(){
+  var f=document.createDocumentFragment();
+  f.appendChild(h("div",{class:"scrim",on:{click:function(){S.panel=false;render()}}}));
+  var d=h("aside",{class:"drawer","aria-label":t("my")});
+  d.appendChild(h("div",{class:"dh"},[h("b",{},[t("my")+" · "+S.words.length]),h("button",{"aria-label":t("close"),on:{click:function(){S.panel=false;render()}}},["✕"])]));
+  var l=h("div",{class:"dl"});
+  l.appendChild(h("div",{class:"mu",style:"padding:8px 0 4px"},[S.src+" → "+S.my+(S.busy?" · "+t("trn"):"")]));
+  if(!S.words.length)l.appendChild(h("p",{class:"mu"},[t("empty")]));
+  S.words.forEach(function(x,i){
+    var inp=h("input",{value:x.t,placeholder:S.busy&&!x.t?t("trn"):t("trph"),on:{change:function(){x.t=this.value.trim();x.l=x.t?tkey():"";save()}}});
+    l.appendChild(h("div",{class:"wr"},[h("span",{class:"w"},[x.w]),inp,h("button",{class:"x","aria-label":t("del")+" "+x.w,on:{click:function(){S.words.splice(i,1);save();render()}}},["✕"])]));
+  });
+  d.appendChild(l);f.appendChild(d);
+  return f;
+}
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&S.panel){S.panel=false;render()}});
+/* системная кнопка «Назад» на Android: true = обработано */
+window.appBack=function(){if(S.panel){S.panel=false;render();return true}if(S.screen!==1){goWords();return true}return false};
+
+function render(){
+  var app=document.getElementById("app");
+  var f=document.activeElement&&document.activeElement.id;
+  var dl0=document.querySelector(".dl"),sc=dl0?dl0.scrollTop:0;
+  app.textContent="";
+  app.appendChild(header());
+  app.appendChild(steps());
+  if(S.screen!==1&&!S.L)S.screen=1;
+  app.appendChild(S.screen===1?screen1():S.screen===2?quizScreen():typeScreen());
+  if(S.panel){app.appendChild(drawer());var dl=document.querySelector(".dl");if(dl)dl.scrollTop=sc}
+  if(f==="newword"||f==="uisel"){var n=document.getElementById(f);if(n)n.focus()}
+}
+load();dropStale();document.documentElement.lang=CODES[S.ui]||"en";render();
+(async function(){try{sample=window.claude?await claude.use("sample"):null}catch(e){sample=null}dropStale();if(S.words.some(function(x){return !x.t}))translateMissing();render()})();
+</script>
+</body>
+</html>
