@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Word Trainer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#faf8f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#18161a" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Word Trainer">
 <style>
 :root{color-scheme:light;--bg:#faf8f5;--card:#fff;--tx:#23201c;--mu:#7a7268;--ac:#5b4bdb;--act:#fff;--ok:#1f9d55;--bad:#d64545;--bd:#e5dfd6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#18161a;--card:#242127;--tx:#f1ede6;--mu:#a39b90;--ac:#8f82ff;--act:#18161a;--ok:#46c37b;--bad:#ff7b7b;--bd:#3a353d}}
@@ -305,6 +314,8 @@ function render(){
   if(S.panel){app.appendChild(drawer());var dl=document.querySelector(".dl");if(dl)dl.scrollTop=sc}
   if(f==="newword"||f==="uisel"){var n=document.getElementById(f);if(n)n.focus()}
 }
+/* офлайн-режим для веб-версии (GitHub Pages) */
+if("serviceWorker" in navigator&&location.protocol==="https:"&&/github\.io$/.test(location.hostname)){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
 load();dropStale();document.documentElement.lang=CODES[S.ui]||"en";render();
 (async function(){try{sample=window.claude?await claude.use("sample"):null}catch(e){sample=null}dropStale();if(S.words.some(function(x){return !x.t}))translateMissing();render()})();
 </script>
